@@ -96,7 +96,9 @@ export const recipes: Recipe[] = [
       "Celery",
       "Flour",
       "Tomato paste",
-      "Beef stock"
+      "Beef stock",
+      "Salt",
+      "Pepper"
     ],
     "chronologicalSteps": [
       "Butter",
@@ -244,7 +246,7 @@ export const recipes: Recipe[] = [
       "2 tbsp olive oil",
       "1 onion, diced",
       "2 cloves garlic, minced",
-      "4 cups crushed tomatoes",
+      "4 cups chopped tomatoes",
       "1 tsp salt",
       "½ tsp pepper"
     ],
@@ -334,11 +336,25 @@ export const recipes: Recipe[] = [
     "category": "Mother Soup",
     "image": "/assets/levels/level1/MotherSoup/Chicken Noodle Soup/chicken-noodle-soup-removebg-preview.png",
     "minScore": 70,
+    "chronologicalSteps": [
+      "Cooking oil",
+      "Onion",
+      "Celery",
+      "Garlic",
+      "Chicken shredded",
+      "Chicken broth",
+      "tool:ladle",
+      "Carrot",
+      "Egg noodles",
+      "Salt",
+      "Pepper",
+      "Parsley"
+    ],
     "cookingDuration": 90,
     "ingredients": [
       "Carrot",
       "Celery",
-      "Chicken breast",
+      "Chicken shredded",
       "Chicken broth",
       "Cooking oil",
       "Egg noodles",
@@ -353,12 +369,13 @@ export const recipes: Recipe[] = [
       "Onion",
       "Celery",
       "Garlic",
-      "Chicken breast",
+      "Chicken shredded",
       "Chicken broth",
       "Carrot",
       "Egg noodles",
       "Salt",
-      "Pepper"
+      "Pepper",
+      "Parsley"
     ],
     "tools": [
       "cboard",
@@ -1053,6 +1070,20 @@ export const recipes: Recipe[] = [
     "category": "Intermediate",
     "image": "/assets/levels/level3/Intermediate/BeefCaldereta/beefcaldereta.jpg",
     "minScore": 80,
+    "chronologicalSteps": [
+      "Cooking oil",
+      "Garlic",
+      "Onion",
+      "Beef",
+      "Tomato sauce",
+      "Water",
+      "Potatoes",
+      "Carrot",
+      "Liver spread",
+      "Bell pepper",
+      "Salt",
+      "Pepper"
+    ],
     "cookingDuration": 180,
     "ingredients": [
       "Beef",
@@ -1234,9 +1265,9 @@ export const recipes: Recipe[] = [
     "narrativeIngredients": [
       "1 whole fish (tilapia or lapu-lapu), cleaned",
       "2 tbsp cooking oil",
-      "1 onion, sliced",
-      "1 carrot, sliced into strips",
-      "1 red bell pepper, sliced",
+      "1 onion, julienned",
+      "1 carrot, julienned",
+      "1 red bell pepper, julienned",
       "½ cup vinegar",
       "¼ cup sugar",
       "1 cup water",
@@ -1309,7 +1340,7 @@ export const recipes: Recipe[] = [
     ],
     "cutInstructions": {
       "Onion": {
-        "technique": "slice",
+        "technique": "dice",
         "size": "standard",
         "description": "slice cut"
       },
@@ -1327,9 +1358,9 @@ export const recipes: Recipe[] = [
     "narrativeIngredients": [
       "1 kg beef shank with bone marrow",
       "8 cups water",
-      "1 onion, quartered",
+      "1 onion, diced",
       "2 corn cobs, cut into pieces",
-      "2 potatoes, quartered",
+      "2 potatoes, diced",
       "1 small cabbage, cut into wedges",
       "Salt to taste",
       "Pepper to taste"
@@ -1359,6 +1390,16 @@ export const recipes: Recipe[] = [
     "category": "Intermediate",
     "image": "/assets/levels/level3/Intermediate/kare-kare/karekare.jpg",
     "minScore": 80,
+    "chronologicalSteps": [
+      "Beef",
+      "Water",
+      "Onion",
+      "Peanut butter",
+      "Eggplant",
+      "String beans",
+      "Bok choy",
+      "Salt"
+    ],
     "cookingDuration": 180,
     "ingredients": [
       "Beef",
@@ -1399,7 +1440,7 @@ export const recipes: Recipe[] = [
         "description": "straight cut"
       },
       "Onion": {
-        "technique": "slice",
+        "technique": "chop",
         "size": "standard",
         "description": "slice cut"
       }
@@ -1501,7 +1542,7 @@ export const recipes: Recipe[] = [
     "narrativeIngredients": [
       "500 g spaghetti noodles",
       "500 g ground pork or beef",
-      "1 onion, chopped",
+      "1 onion, diced",
       "3 cloves garlic, minced",
       "2 cups spaghetti sauce",
       "1 cup water",
@@ -1742,6 +1783,17 @@ export const recipes: Recipe[] = [
     "category": "Advanced",
     "image": "/assets/levels/level4/Advance/KingRanchChicken/kingranch.jpg",
     "minScore": 85,
+    "chronologicalSteps": [
+      "Cooking oil",
+      "Onion",
+      "Bell pepper",
+      "Cream of mushroom",
+      "Tomato",
+      "Chicken broth",
+      "Corn tortillas",
+      "Chicken shredded",
+      "Shredded cheese"
+    ],
     "cookingDuration": 240,
     "ingredients": [
       "Chicken shredded",
@@ -1824,7 +1876,7 @@ export const levels: Level[] = [
     subtitle: 'Beginner Stage — Mother Sauces & Soups',
     recipes: [1, 2, 3, 4, 5, 6, 7, 8],
     requirement: 'Complete all recipes with minimum 70% average score',
-    minScore: 70, image: '/assets/levels/level1/soups.jpg',
+    minScore: 70, image: '/assets/levels/level1/soups-and-sauces.png',
   },
   {
     id: 2, title: 'Level 2: Filipino Basic',

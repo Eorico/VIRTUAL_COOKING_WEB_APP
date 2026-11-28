@@ -12,7 +12,8 @@ export const GAME_ICONS = {
   pots: '/assets/icons/pot.png',
   pans: '/assets/icons/pans.png',
   utensils: '/assets/icons/utensils.png',
-  measuring: '/assets/icons/measure.png',
+  // A stationery ruler stood here, which measures length rather than volume.
+  measuring: '/assets/icons/measuring-cup.svg',
 
   // Kitchen stations
   freezer: '/assets/icons/freezer.png',

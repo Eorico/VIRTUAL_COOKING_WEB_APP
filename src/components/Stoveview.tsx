@@ -60,7 +60,7 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
   const [currentStepImage, setCurrentStepImage] = useState<string | null>(null)
   const [inPot, setInPot]       = useState<string[]>([])
   const [completedSteps, setCompletedSteps] = useState<number>(0)
-  const [hopping, setHopping]   = useState<{ img: string; key: number, type: 'hop' | 'shake' } | null>(null)
+  const [hopping, setHopping]   = useState<{ img: string; key: number, type: 'hop' | 'shake' | 'stir' } | null>(null)
   const [fireOn, setFireOn]     = useState(false)
   const [seconds, setSeconds]   = useState(0)
   const [state, setState]       = useState<CookState>('idle')
@@ -73,8 +73,15 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     ?.filter(s => s.startsWith('tool:'))
     .map(s => s.replace('tool:', '')) || [];
 
+  // `requiredToolIds` pulls in anything the recipe's sequence names, which put
+  // Spaghetti's frying pan in the *utensils* row — a pan is cookware, and
+  // clicking it there did nothing useful. Cookware is excluded here and handled
+  // as a cookware switch in `selectCookware` instead.
   const invUtensils = inventoryToolIds
-    .map(id => allTools.find(t => t.id === id && (t.category === 'utensil' || requiredToolIds.includes(t.id)) && t.id !== 'cboard'))
+    .map(id => allTools.find(t => t.id === id
+      && (t.category === 'utensil' || requiredToolIds.includes(t.id))
+      && t.category !== 'pot' && t.category !== 'pan'
+      && t.id !== 'cboard'))
     .filter(Boolean)
 
   // SOP 1: Cookware alignment feedback
@@ -145,20 +152,36 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     ? selectedRecipe!.chronologicalSteps![completedSteps]
     : null
   const nextToolId = nextStep && nextStep.startsWith('tool:') ? nextStep.slice(5) : null
+  // The guide used to say only "add ingredients in the correct order", then went
+  // blank once the last ingredient was in — leaving the remaining utensil steps
+  // invisible, so the recipe looked finished when it was not. Name the step.
+  const nextStepLabel = !nextStep ? null
+    : nextToolId
+      ? `Use the ${allTools.find(t => t.id === nextToolId)?.name ?? nextToolId}`
+      : `Add the ${nextStep}`
   const missingToolName = nextToolId && !invUtensils.some(u => u!.id === nextToolId)
     ? (allTools.find(t => t.id === nextToolId)?.name ?? nextToolId)
     : null
 
   /**
-   * Resolve the pot image for a given step index.
-   * Several recipes ship fewer step images than they have cooking steps. Indexing
-   * directly meant the picture froze partway through and never reached the final
-   * frame. When images are scarcer than steps we spread them proportionally, and we
-   * always clamp so the last frame shows at the end instead of nothing.
+   * Resolve the pot image for a given chronological step index.
+   *
+   * `frames` says which artwork belongs to each step, authored per recipe. The
+   * two lists are not parallel — the artwork includes frames for actions that
+   * are not ingredient drops ("simmer", "cover", "roll and secure"), and some
+   * recipes ship fewer frames than steps. Pairing them positionally (step N ->
+   * frame N) is what made clicking soy sauce show oil in Morcon, bone marrow
+   * show water in Bulalo, and the fish appear only after the vinegar in
+   * Escabeche. Recipes without a mapping keep the old proportional spread.
    */
   const stepImageAt = useCallback((index: number): string | null => {
     const imgs = stepImageSet?.steps
     if (!imgs || imgs.length === 0 || index < 0) return null
+    const frames = stepImageSet?.frames
+    if (frames && frames.length > 0) {
+      const frame = frames[Math.min(index, frames.length - 1)]
+      return imgs[Math.min(frame, imgs.length - 1)] ?? null
+    }
     if (imgs.length >= chronoLen || chronoLen === 0) {
       return imgs[Math.min(index, imgs.length - 1)]
     }
@@ -177,41 +200,52 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
   const pakbetCookingClass = (isPakbet && currentStepImage && state !== 'served' && state !== 'served-burnt') ? 'gst-pot--pakbet-cooking' : ''
   const calderetaCookingClass = (isCaldereta && currentStepImage && state !== 'served' && state !== 'served-burnt') ? 'gst-pot--caldereta-cooking' : ''
 
-  const isMorcon = selectedRecipe?.id === 18;
-  // Recipe 19 is King Ranch Chicken (17 is Pork Afritada — the asset FOLDER is
-  // numbered 17, which is where the off-by-two came from). Using 17 here applied
-  // king-ranch pot sizing to Afritada and never to King Ranch itself.
-  const isKingRanch = selectedRecipe?.id === 19;
   const isPasta = selectedRecipe?.id === 16;
-  const isBulalo = selectedRecipe?.id === 14;
 
+  // Pot geometry per step.
+  //
+  // Morcon, King Ranch and Bulalo used to emit a class per step number
+  // (`gst-pot--morcon-step-8`), each needing its own CSS rule. Any frame whose
+  // number had no rule silently fell back to the default 210px/43% pot, so the
+  // picture jumped size and position mid-cook — the "floating image". Morcon
+  // has fifteen frames and rules existed only for 2–7, and Bulalo's matcher
+  // looked for "step8.png" while its files are named "8-add-cabbage.png", so it
+  // never matched at all. Those three use one rule per recipe now, keyed off the
+  // `gst-recipe-<id>` class already on the element.
+  //
+  // Pasta keeps per-step classes because its geometry genuinely changes: the
+  // pasta boils in a tall pot, the sauce is built in a wide frying pan, and the
+  // last frames are a serving plate.
   let recipeStepClass = '';
-  if (currentStepImage) {
-    if (isMorcon) {
-      const match = currentStepImage.match(/\/(\d+)-[^\/]+\.png/);
-      if (match) recipeStepClass = `gst-pot--morcon-step-${match[1]}`;
-    } else if (isKingRanch) {
-      const match = currentStepImage.match(/\/(\d+)-[^\/]+\.png/);
-      if (match) recipeStepClass = `gst-pot--king-ranch-step-${match[1]}`;
-    } else if (isPasta) {
-      const match = currentStepImage.match(/\/(\d+)-[^\/]+\.png/);
-      if (match) {
-        const stepNum = parseInt(match[1]);
-        if (stepNum >= 1 && stepNum <= 3) recipeStepClass = 'gst-pot--pasta-large-pot';
-        else if (stepNum === 11) recipeStepClass = 'gst-pot--pasta-step-11';
-        else if (stepNum === 12) recipeStepClass = 'gst-pot--pasta-step-12';
-        else if (stepNum === 13) recipeStepClass = 'gst-pot--pasta-step-13';
-        else if (stepNum >= 5) recipeStepClass = 'gst-pot--pasta-fry-pan';
-      }
-    } else if (isBulalo) {
-      const match = currentStepImage.match(/step(\d+)\.png/);
-      if (match) recipeStepClass = `gst-pot--bulalo-step-${match[1]}`;
+  if (currentStepImage && isPasta) {
+    const match = currentStepImage.match(/\/(\d+)-[^\/]+\.png/);
+    if (match) {
+      const stepNum = parseInt(match[1]);
+      if (stepNum >= 1 && stepNum <= 3) recipeStepClass = 'gst-pot--pasta-large-pot';
+      else if (stepNum === 11) recipeStepClass = 'gst-pot--pasta-step-11';
+      else if (stepNum === 12) recipeStepClass = 'gst-pot--pasta-step-12';
+      else if (stepNum === 13) recipeStepClass = 'gst-pot--pasta-step-13';
+      else if (stepNum >= 5) recipeStepClass = 'gst-pot--pasta-fry-pan';
     }
   }
 
   // SOP 1: Check cookware alignment when cookware is selected
   const selectCookware = (c: typeof cookwareOptions[0]) => {
     setCookware(c)
+    // Spaghetti boils its pasta in the pot and then builds the sauce in a frying
+    // pan, so its sequence contains a cookware step. Switching to that piece IS
+    // the step — previously it sat in the sequence with no way to satisfy it, so
+    // the pan was chosen but everything carried on in the pot.
+    const expected = selectedRecipe?.chronologicalSteps?.[completedSteps]
+    if (expected === `tool:${c.id}`) {
+      setCompletedSteps(prev => {
+        const img = stepImageAt(prev)
+        if (img) setCurrentStepImage(img)
+        return prev + 1
+      })
+      flash(`✓ Switched to the ${c.name}!`)
+      return
+    }
     if (selectedRecipe) {
       const recommended = RECIPE_COOKWARE[selectedRecipe.id]
       if (recommended) {
@@ -235,13 +269,17 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
       flash(`${toolName} is ready for use!`);
       return;
     }
-    
+
     const expectedList = selectedRecipe.chronologicalSteps;
     if (completedSteps < expectedList.length) {
       const expectedNext = expectedList[completedSteps];
       if (expectedNext === `tool:${toolId}`) {
-        // Correct tool!
-        flash(`Used the ${toolName}!`);
+        // Using a utensil used to produce a message and nothing else, so the
+        // player had no sign it had happened. Animate the tool over the pot the
+        // same way an ingredient drop is animated.
+        const toolImg = allTools.find(t => t.id === toolId)?.image
+        if (toolImg) setHopping({ img: toolImg, key: Date.now(), type: 'stir' })
+        flash(`✓ Stirring with the ${toolName}!`);
         setCompletedSteps(prev => {
           const img = stepImageAt(prev)
           if (img) setCurrentStepImage(img)
@@ -249,11 +287,13 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
         });
       } else if (expectedNext.startsWith('tool:')) {
         recordChronologicalMistake();
-        const requiredTool = expectedNext.split(':')[1];
-        flash(`⚠ Wrong tool! You need the ${requiredTool} next.`);
+        // This printed the tool's internal id — "you need the mspoon next".
+        const requiredId = expectedNext.slice(5);
+        const requiredName = allTools.find(t => t.id === requiredId)?.name ?? requiredId;
+        flash(`⚠ Wrong tool! You need the ${requiredName} next.`);
       } else {
         recordChronologicalMistake();
-        flash(`⚠ You should add ${expectedNext} first!`);
+        flash(`⚠ You should add the ${expectedNext} first!`);
       }
     } else {
       flash(`${toolName} is ready for use!`);
@@ -626,6 +666,19 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
               exit={{ opacity: 0 }}
               transition={{ duration: 1.1, times: [0, 0.55, 1], ease: 'easeOut' }} />
           )}
+          {hopping && hopping.type === 'stir' && (
+            <motion.img key={hopping.key} src={hopping.img} className="gst-stir"
+              initial={{ top: '80%', left: '50%', scale: 0.5, opacity: 0, rotate: -25 }}
+              animate={{
+                top:     ['80%', '52%', '50%', '52%', '50%', '80%'],
+                left:    ['50%', '44%', '56%', '44%', '56%', '50%'],
+                scale:   [0.5, 1, 1, 1, 1, 0.5],
+                opacity: [0, 1, 1, 1, 1, 0],
+                rotate:  [-25, -12, 12, -12, 12, -25],
+              }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1.2, times: [0, 0.18, 0.42, 0.66, 0.84, 1], ease: 'easeInOut' }} />
+          )}
           {hopping && hopping.type === 'shake' && (
             <motion.img key={hopping.key} src={hopping.img} className="gst-shake"
               initial={{ top: '65%', left: '60%', scale: 0, opacity: 0, rotate: 0 }}
@@ -739,6 +792,8 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
             : !cookware ? 'Choose a pot or pan — it will land on the burner'
             : !fireOn && state !== 'done' && state !== 'burnt' ? '🔥 Tap Ignite, then pick a heat level to preheat'
             : fireOn && heatLevel === 'off' ? 'Select a heat level to start cooking!'
+            : state === 'cooking' && nextStepLabel
+                ? `Step ${completedSteps + 1} of ${chronoLen}: ${nextStepLabel}`
             : state === 'cooking' && !sequenceDone ? '👇 Add ingredients below in the correct order'
             : state === 'cooking' ? `Cooking… ${Math.max(0, COOK_SECONDS - Math.floor(seconds))}s remaining — don't let it burn!`
             : state === 'done'    ? `✅ Ready! Tap Serve before it burns in ${Math.max(0, Math.ceil(BURN_SECONDS - seconds))}s!`

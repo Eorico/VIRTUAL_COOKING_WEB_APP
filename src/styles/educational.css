@@ -3812,22 +3812,30 @@
   top: 43%;        /* ← Adjust Beef Caldereta vertical position (up/down) */
 }
 
-/* ── BEEF MORCON SPECIFIC COOKING STEP POSITIONING (Steps 2-7) ──────── */
-.gst-pot.gst-pot--morcon-step-2 { width: 220px; left: 55%; top: 46%; }
-.gst-pot.gst-pot--morcon-step-3 { width: 220px; left: 55%; top: 46%; }
-.gst-pot.gst-pot--morcon-step-4 { width: 220px; left: 55%; top: 46%; }
-.gst-pot.gst-pot--morcon-step-5 { width: 220px; left: 55%; top: 46%; }
-.gst-pot.gst-pot--morcon-step-6 { width: 220px; left: 55%; top: 46%; }
-.gst-pot.gst-pot--morcon-step-7 { width: 220px; left: 55%; top: 46%; }
+/* ── PER-RECIPE COOKING STEP GEOMETRY ────────────────────────────────────────
+   One rule per recipe, matched on the `gst-recipe-<id>` class the stove already
+   puts on the pot, and applied only while a step image is showing
+   (`gst-pot--step-img`). These replace the old per-step-number classes, where a
+   frame whose number had no matching rule dropped back to the default 210px/43%
+   pot and the picture visibly jumped — Morcon had fifteen frames and rules for
+   six of them. Three classes deep, so these beat the cookware rules above.
+   Pasta is deliberately absent: its geometry really does change per step, so it
+   keeps the per-step classes further down.
+   ──────────────────────────────────────────────────────────────────────────── */
 
-/* ── KING RANCH CHICKEN SPECIFIC COOKING STEP POSITIONING (Steps 1-7) ──────── */
-.gst-pot.gst-pot--king-ranch-step-1 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-2 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-3 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-4 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-5 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-6 { width: 260px; left: 55%; top: 50%; }
-.gst-pot.gst-pot--king-ranch-step-7 { width: 260px; left: 55%; top: 50%; }
+/* Beef Morcon — a whole rolled beef roll, so it needs a wider pan than the
+   220px it had; the roll was cramped against the edges of the cooking area. */
+.gst-pot.gst-recipe-18.gst-pot--step-img { width: 300px; left: 55%; top: 46%; }
+
+/* King Ranch Chicken — baked in a wide dish. */
+.gst-pot.gst-recipe-19.gst-pot--step-img { width: 260px; left: 55%; top: 50%; }
+
+/* Bulalo — tall stock pot. */
+.gst-pot.gst-recipe-14.gst-pot--step-img { width: 230px; left: 55%; top: 45%; }
+
+/* Hollandaise — a mixing bowl over a bain-marie, and it had no rule at all, so
+   every frame rendered at the default pot geometry and sat off the burner. */
+.gst-pot.gst-recipe-4.gst-pot--step-img  { width: 250px; left: 55%; top: 47%; }
 
 /* ── PASTA SPECIFIC COOKING STEP POSITIONING ──────── */
 .gst-pot.gst-pot--pasta-large-pot { width: 230px; left: 55%; top: 42%; }
@@ -3836,12 +3844,6 @@
 .gst-pot.gst-pot--pasta-step-12 { width: 320px; left: 45%; top: 51.8%; }
 .gst-pot.gst-pot--pasta-step-13 { width: 320px; left: 45%; top: 51.8%; }
 
-/* ── BULALO SPECIFIC COOKING STEP POSITIONING ──────── */
-.gst-pot.gst-pot--bulalo-step-2 { width: 210px; left: 55%; top: 45%; }
-.gst-pot.gst-pot--bulalo-step-3 { width: 210px; left: 55%; top: 45%; }
-.gst-pot.gst-pot--bulalo-step-4 { width: 210px; left: 55%; top: 45%; }
-.gst-pot.gst-pot--bulalo-step-5 { width: 210px; left: 55%; top: 45%; }
-.gst-pot.gst-pot--bulalo-step-6 { width: 210px; left: 55%; top: 45%; }
 
 
 .gst-pot-img {

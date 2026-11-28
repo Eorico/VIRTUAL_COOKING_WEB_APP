@@ -30,6 +30,7 @@ export function resolveOutcomeImages(recipeId: number, burned: boolean): {
 
 export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   1: {
+    frames: [0, 1, 2, 3, 4, 5, 6, 7, 8],
     steps: [
       '/assets/COOKING PART/1-bechamel/bechamel/1-melt-the-butter.png',
       '/assets/COOKING PART/1-bechamel/bechamel/2-add-the-roux.png',
@@ -45,6 +46,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     burntPan: '/assets/COOKING PART/1-bechamel/bechamel/burn-version.png'
   },
   2: {
+    frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 9, 10],
     steps: [
       '/assets/COOKING PART/2-espagnole/1-melt-butter.png',
       '/assets/COOKING PART/2-espagnole/2-add-carrots.png',
@@ -66,6 +68,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     servedBurnt: '/assets/COOKING PART/2-espagnole/serve-burnt.png'
   },
   3: {
+    frames: [0, 1, 2, 3, 4, 4, 5, 6],
     steps: [
       '/assets/COOKING PART/3-tomato-sauce/1-heat-olive-oil.png',
       '/assets/COOKING PART/3-tomato-sauce/2-cook-the-onion.png',
@@ -85,6 +88,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // burnt frames are not shared publicly, so `done` still holds on the
   // seasoned pan.
   4: {
+    frames: [0, 1, 2, 3, 4, 4],
     steps: [
       '/assets/COOKING PART/4-hollandaise/step-1.png',
       '/assets/COOKING PART/4-hollandaise/step-2.png',
@@ -96,6 +100,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     servedGood: '/assets/COOKING PART/4-hollandaise/7-serve.png'
   },
   5: {
+    frames: [0, 1, 2, 3, 4, 5, 5, 6, 7, 7, 7, 7],
     steps: [
       '/assets/COOKING PART/6-chicken-noodle-soup/1-add-cooking-oil.png',
       '/assets/COOKING PART/6-chicken-noodle-soup/2-add-onion.png',
@@ -115,6 +120,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // first, then the squash. The old `step-1-1` frame showed squash already in
   // the pot, which is why picking butter produced a pot of squash.
   6: {
+    frames: [0, 1, 2, 3, 4, 4, 4, 4, 5],
     steps: [
       '/assets/COOKING PART/8-butternut-squash-soup/1-melt-butter.png',
       '/assets/COOKING PART/8-butternut-squash-soup/2-add-onion.png',
@@ -127,6 +133,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     burntPan: '/assets/COOKING PART/8-butternut-squash-soup/8-burn-pan.png'
   },
   7: {
+    frames: [1, 2, 2, 3, 4, 4, 4, 4, 4, 5],
     steps: [
       '/assets/COOKING PART/5-tomato-soup/Step 1_ Prepare the ingredients_.png',
       '/assets/COOKING PART/5-tomato-soup/Step 2  Add cooking oil (2).png',
@@ -140,6 +147,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // Re-cut to the supplied procedure (DISH ADJUSTMENT): potatoes and corn both
   // go in before the broth.
   8: {
+    frames: [0, 1, 2, 3, 4, 6, 7, 7, 7],
     steps: [
       '/assets/COOKING PART/7-corn-chowder-soup/1-melt-butter.png',
       '/assets/COOKING PART/7-corn-chowder-soup/2-add-onion.png',
@@ -159,6 +167,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // four Drive frames (mixing bowl, chicken, soy sauce, garlic) belong to the
   // preparation area.
   9: {
+    frames: [0, 1, 2, 2, 3, 4, 5, 6],
     steps: [
       '/assets/COOKING PART/9-adobo/5-add-oil.png',
       '/assets/COOKING PART/9-adobo/6-put-the-marinated-chicken.png',
@@ -174,6 +183,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     servedBurnt: '/assets/COOKING PART/9-adobo/burnt.png'
   },
   10: {
+    frames: [0, 1, 2, 3, 4, 5, 6, 7],
     steps: [
       '/assets/COOKING PART/10-sinigang/1.png',
       '/assets/COOKING PART/10-sinigang/2.png',
@@ -190,6 +200,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // shrimp paste, then the vegetables in order. Only three frames were wired
   // before, so the pot stopped changing after the garlic.
   11: {
+    frames: [0, 1, 2, 3, 4, 4, 5, 6, 7, 8],
     steps: [
       '/assets/COOKING PART/11-pakbet/1-add-cooking-oil.png',
       '/assets/COOKING PART/11-pakbet/2-add-onion.png',
@@ -209,6 +220,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // Beef Caldereta — assets live in the "15. BEEF CALDERETA" folder.
   // Previously empty: the pot stayed as the bare cookware for the whole cook.
   12: {
+    frames: [0, 1, 1, 2, 3, 4, 5, 5, 6, 6, 6, 6],
     steps: [
       '/assets/COOKING PART/15. BEEF CALDERETA/1  Add cooking oil.png',
       '/assets/COOKING PART/15. BEEF CALDERETA/Step 2  Sauté the aromatics_.png',
@@ -223,6 +235,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // Supplied procedure (DISH ADJUSTMENT): fry the fish, build and thicken the
   // sauce, then the vegetables, then return the fish to the pan.
   13: {
+    frames: [0, 1, 2, 2, 3, 4, 5, 6, 6, 7],
     steps: [
       '/assets/COOKING PART/13-fish-escabeche/1-put-the-oil.png',
       '/assets/COOKING PART/13-fish-escabeche/2-fry-the-fish.png',
@@ -240,6 +253,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // Supplied order (DISH ADJUSTMENT): boil, onion + simmer, corn and potato,
   // cabbage, season. The Drive's in-pan burnt frame is not shared publicly.
   14: {
+    frames: [0, 0, 1, 2, 2, 3, 4, 4, 4],
     steps: [
       '/assets/COOKING PART/14-bulalo/1-boil-the-beef.png',
       '/assets/COOKING PART/14-bulalo/2-add-onion-simmer.png',
@@ -251,6 +265,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     servedBurnt: '/assets/COOKING PART/14-bulalo/8-serve-burnt.png'
   },
   15: {
+    frames: [1, 1, 2, 3, 4, 4, 5, 6],
     steps: [
       '/assets/COOKING PART/12-kare-kare/Step 1_ Prepare the ingredients_.png',
       '/assets/COOKING PART/12-kare-kare/Step 2_ Boil the beef_.png',
@@ -264,6 +279,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     burntPan: '/assets/COOKING PART/12-kare-kare/burn pan version.png'
   },
   16: {
+    frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8],
     steps: [
       '/assets/COOKING PART/16-pasta/2-boil-the-water.png',
       '/assets/COOKING PART/16-pasta/3-add-the-pasta.png',
@@ -278,6 +294,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
     done: '/assets/COOKING PART/16-pasta/13-combine-the-sauce-to-the-pasta.png'
   },
   17: {
+    frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     steps: [
       '/assets/COOKING PART/19-pork-afritada/2. add oil.png',
       '/assets/COOKING PART/19-pork-afritada/3. add garlic_.png',
@@ -303,6 +320,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // the spec; they stay in the cooking sequence until the prep table gains a
   // mode for pounding and rolling, so the filling remains usable.
   18: {
+    frames: [0, 1, 2, 3, 4, 5, 7, 11, 12, 12, 12, 13],
     steps: [
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/1-beef.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/2-prepare-the-beef.png',
@@ -314,9 +332,9 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/8-heat-the-oil.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/9-put-the-beef-roll.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/10-brown-the-beef-roll.png',
+      '/assets/COOKING PART/18-beef-morcon/beef-morcon/11-simmer-the-beef-morcon.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/12-add-soy-sauce.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/13-add-beef-broth.png',
-      '/assets/COOKING PART/18-beef-morcon/beef-morcon/11-simmer-the-beef-morcon.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/14-simmer-for-1½-2-hours.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/15-remove-the-twine.png'
     ],
@@ -327,6 +345,7 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
   // King Ranch Chicken — stove-top portion; the bake happens in MicrowaveView.
   // Previously empty, so neither the pot progression nor a serve/burnt image showed.
   19: {
+    frames: [0, 1, 1, 2, 2, 2, 3, 4, 5],
     steps: [
       '/assets/COOKING PART/17-king-ranch-chicken/1-heat-the-oil.png',
       '/assets/COOKING PART/17-king-ranch-chicken/2-cook-the-onion&bell-pepper.png',

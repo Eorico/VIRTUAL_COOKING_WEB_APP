@@ -11,7 +11,10 @@ export function useAudio(settings: AudioSettings): void {
 
     if (!audioRef.current) {
       audioRef.current = new Audio('/assets/audio/GAME_MUSIC.mp3')
-      audioRef.current.preload = 'auto'
+      // `auto` made the browser pull the whole track before the game was
+      // usable. Browsers block autoplay until the first interaction anyway, so
+      // nothing is gained by racing the rest of the page for bandwidth.
+      audioRef.current.preload = 'none'
       audioRef.current.loop = true
     }
 

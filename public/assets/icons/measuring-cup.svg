@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Measuring cup. Replaces the stationery ruler that previously stood for the
+       measuring station — a ruler measures length, not volume. Flat painted
+       style with the amber palette the other game icons use. -->
+  <defs>
+    <clipPath id="cupInner">
+      <path d="M126 170h210l-18 232a30 30 0 0 1-30 28H174a30 30 0 0 1-30-28z"/>
+    </clipPath>
+  </defs>
+
+  <!-- handle -->
+  <path d="M336 224c54 0 92 30 92 76s-38 76-92 76v-46c26 0 44-13 44-30s-18-30-44-30z"
+        fill="#e0a21c"/>
+  <path d="M336 240c44 0 76 24 76 60s-32 60-76 60v-22c30 0 54-17 54-38s-24-38-54-38z"
+        fill="#f5c542"/>
+
+  <!-- cup body -->
+  <path d="M126 170h210l-18 232a30 30 0 0 1-30 28H174a30 30 0 0 1-30-28z" fill="#ffd34f"/>
+  <!-- liquid -->
+  <g clip-path="url(#cupInner)">
+    <path d="M110 300h260v150H110z" fill="#f5b731"/>
+    <path d="M110 300c30-14 52 10 82 10s52-24 82-10 52 10 82 10v-30H110z" fill="#ffe08a" opacity=".55"/>
+  </g>
+
+  <!-- graduation marks -->
+  <g fill="#5b5f66">
+    <rect x="166" y="232" width="72" height="14" rx="7"/>
+    <rect x="166" y="286" width="48" height="14" rx="7"/>
+    <rect x="166" y="340" width="72" height="14" rx="7"/>
+  </g>
+
+  <!-- rim -->
+  <rect x="112" y="146" width="238" height="42" rx="21" fill="#e0a21c"/>
+  <rect x="124" y="152" width="214" height="22" rx="11" fill="#ffdd6e"/>
+</svg>

@@ -838,8 +838,15 @@
   margin-bottom: 4px;
 }
 
+/* app.css pulls this strip up with `transform: translateY(-24px)` so it can
+   straddle the old full-width hero banner. In the two-column layout there is no
+   banner above it — it sits in the details column right under the dish name, so
+   the lift dragged it onto the title. Longer names collided worst, which is why
+   Espagnole Sauce showed it. Resetting the margin alone was not enough; the
+   transform has to go too. */
 .rc-info .rc-stats-strip {
   margin: 0 0 20px;
+  transform: none;
 }
 
 .rc-info .rc-body {
@@ -1019,8 +1026,13 @@
    ══════════════════════════════════════════════════════════════════════════ */
 .rc-page {
   position: relative;
-  height: var(--stage-h);
-  overflow: hidden;
+  /* `height` + `overflow: hidden` pinned the card to one screen, which meant a
+     long recipe's ingredients and tools were simply unreachable: the middle
+     column scrolled, but only while the cursor happened to be over it. The
+     card now fits on one screen when it can and scrolls as a whole when it
+     cannot, so nothing is ever stranded off-screen. */
+  min-height: var(--stage-h);
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -1035,7 +1047,10 @@
   min-height: 0;
   max-width: 1480px;
   padding: 18px 24px;
-  align-items: stretch;
+  /* `stretch` forced every column to the row height, so an over-long middle
+     column spilled past its box instead of making the card taller. Sizing to
+     content lets the page grow and scroll naturally. */
+  align-items: start;
 }
 
 /* Each column manages its own overflow, so nothing pushes the card taller
@@ -1052,8 +1067,7 @@
 }
 
 .rc-info {
-  overflow-y: auto;
-  overflow-x: hidden;
+  overflow: visible;
   padding-right: 6px;
 }
 
@@ -1078,6 +1092,7 @@
 .rc-block--steps .rc-steps {
   flex: 1;
   min-height: 0;
+  max-height: calc(var(--stage-h) - 260px);
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -1284,4 +1299,20 @@
 .ls-notice svg {
   width: 22px;
   height: 22px;
+}
+
+/* ---------------------------------------------------------------------------
+   Utensil-in-use animation.
+   Using a spoon or ladle previously only printed a message, so players said
+   the utensil "did nothing". The tool now sweeps across the pot like a drop.
+   --------------------------------------------------------------------------- */
+.gst-stir {
+  position: absolute;
+  z-index: 31;
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .55));
 }

@@ -133,6 +133,17 @@ export interface CookingStep { id: number; name: string; status: 'pending' | 'in
  */
 export interface CookingStepImageSet {
   steps: string[]
+  /**
+   * Which `steps` frame belongs to each entry of the recipe's
+   * `chronologicalSteps`, by index. Authored per recipe because the two lists
+   * are not parallel: the artwork carries frames for actions that are not
+   * ingredient drops ("simmer", "cover", "roll and secure"), and several
+   * recipes ship fewer frames than they have steps. Inferring the pairing
+   * positionally made step N show frame N, which is why clicking soy sauce
+   * showed oil and clicking bone marrow showed water. Repeating an index is
+   * normal and means the frame is held while those steps happen.
+   */
+  frames?: number[]
   /** Correctly cooked, still in the pan — shown when the timer completes. */
   done?: string
   /** Ruined, still in the pan — shown when the heat was left on too long. */

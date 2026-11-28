@@ -333,16 +333,26 @@ const useGameStore = create<GameStore>()(
         //    or inaccurate measurements are penalized (denominator = all required).
         //    Higher levels that never engaged measuring are not punished for it. ──
         const enforcesMeasuring = (s.selectedRecipe?.level ?? 1) <= 2
-        const anyMeasured = Object.keys(s.measuringProgress).length > 0
+        const measuredEntries = Object.entries(s.measuringProgress)
         let measuring: number
-        if ((enforcesMeasuring || anyMeasured) && s.requiredIngredients.length > 0) {
+        if (enforcesMeasuring && s.requiredIngredients.length > 0) {
+          // Levels 1–2 require measuring everything, so anything left unmeasured
+          // counts as a zero.
           let measureSum = 0
           for (const req of s.requiredIngredients) {
             const entry = s.measuringProgress[req.name]
-              ?? (Object.entries(s.measuringProgress).find(([k]) => matchesIngredient(k, req.name))?.[1])
+              ?? (measuredEntries.find(([k]) => matchesIngredient(k, req.name))?.[1])
             measureSum += entry ? entry.accuracy : 0
           }
           measuring = measureSum / s.requiredIngredients.length
+        } else if (measuredEntries.length > 0) {
+          // Higher levels do not require measuring. Previously, touching the
+          // scales at all switched on the strict denominator above — so a player
+          // who measured three of ten ingredients scored ~30 for measuring while
+          // one who measured nothing scored 100. Measuring carefully made your
+          // score worse. Score only what was actually measured.
+          const sum = measuredEntries.reduce((acc, [, e]) => acc + e.accuracy, 0)
+          measuring = sum / measuredEntries.length
         } else {
           measuring = 100
         }

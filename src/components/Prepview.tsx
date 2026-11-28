@@ -72,13 +72,24 @@ export default function PrepView({ onClose }: PrepViewProps) {
     }
   }, [totalCutAttempts, stabilizedCuts, setKnifeStability, setCutUniformity])
 
-  /** Parse "2 tbsp" / "½ cup" / "500g" → { target, unit, step } */
+  /** Parse "2 tbsp" / "½ cup" / "1 1/2 cups" / "500g" → { target, unit, step } */
   const parseQty = (q: string) => {
-    const frac: Record<string, number> = { '¼': .25, '½': .5, '¾': .75 }
-    let m = q.trim().match(/^([\d.]+|[¼½¾])\s*(.*)$/)
+    const frac: Record<string, number> = { '¼': .25, '½': .5, '¾': .75, '⅓': 1/3, '⅔': 2/3, '⅛': .125 }
+    const t = q.trim()
     let target = 1, unit = q
+    // Written fractions ("1/2 cup") and mixed numbers ("1 1/2 cups") used to fall
+    // through the numeric branch: "1/2 cup" parsed as target 1, unit "/2 cup",
+    // so half a cup scored as if a whole cup were wanted.
+    let m = t.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)\s*(.*)$/)
     if (m) {
-      target = frac[m[1]] ?? parseFloat(m[1]) ?? 1
+      target = Number(m[1]) + Number(m[2]) / Number(m[3])
+      unit = m[4] || 'pcs'
+    } else if ((m = t.match(/^(\d+)\s*\/\s*(\d+)\s*(.*)$/))) {
+      target = Number(m[1]) / Number(m[2])
+      unit = m[3] || 'pcs'
+    } else if ((m = t.match(/^([\d.]+|[¼½¾⅓⅔⅛])\s*(.*)$/))) {
+      target = frac[m[1]] ?? parseFloat(m[1])
+      if (!Number.isFinite(target) || target <= 0) target = 1
       unit = m[2] || 'pcs'
     }
     const step = target >= 100 ? 50 : target >= 10 ? 1 : .25
@@ -103,10 +114,19 @@ export default function PrepView({ onClose }: PrepViewProps) {
       setTimeout(() => setWarn(''), 2000)
       return
     }
-    const { target } = parseQty(measureTarget.qty)
+    const { target, unit } = parseQty(measureTarget.qty)
     const accuracy = Math.max(0, Math.round(100 - (Math.abs(measureVal - target) / target) * 100))
+    // A clearly wrong amount used to be warned about and then accepted anyway, so
+    // a ½-cup ingredient took 0.25 and 0.5 alike and the step passed either way.
+    // Keep the dialog open until the measure is at least close, and say by how
+    // much it is out — the point of the station is to teach the measurement.
+    if (accuracy < 70) {
+      setWarn(`⚠ That is ${measureVal} ${unit} — the recipe needs ${measureTarget.qty}. Adjust and confirm again.`)
+      setTimeout(() => setWarn(''), 2600)
+      return
+    }
     measureIngredient(measureTarget.name, measureVal, accuracy)
-    setWarn(accuracy >= 95 ? `🎯 Perfect measure! +bonus` : accuracy >= 70 ? '👍 Close enough' : '⚠ Inaccurate — affects dish quality')
+    setWarn(accuracy >= 95 ? `🎯 Perfect measure! +bonus` : '👍 Close enough')
     setTimeout(() => setWarn(''), 1800)
     setMeasureTarget(null)
   }

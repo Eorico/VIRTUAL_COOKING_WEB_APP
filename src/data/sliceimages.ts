@@ -205,22 +205,22 @@ export const SLICE_IMAGES: Record<string, SliceMap> = {
     'cube': '/assets/ingredients/groundporkNoBg.png',
   },
   'beef': {
-    'chop': '/assets/ingredients/beefNoBg.png',
-    'slice': '/assets/ingredients/beefNoBg.png',
-    'dice': '/assets/ingredients/beefNoBg.png',
-    'mince': '/assets/ingredients/beefNoBg.png',
-    'julienne': '/assets/ingredients/beefNoBg.png',
-    'brunoise': '/assets/ingredients/beefNoBg.png',
-    'cube': '/assets/ingredients/beefNoBg.png',
+    'chop': '/assets/ingredients/cuts/beef-chop.png',
+    'slice': '/assets/ingredients/cuts/beef-slice.png',
+    'dice': '/assets/ingredients/cuts/beef-dice.png',
+    'mince': '/assets/ingredients/cuts/beef-mince.png',
+    'julienne': '/assets/ingredients/cuts/beef-julienne.png',
+    'brunoise': '/assets/ingredients/cuts/beef-brunoise.png',
+    'cube': '/assets/ingredients/cuts/beef-cubes.png',
   },
   'beef shank': {
-    'chop': '/assets/ingredients/beefshankNoBg.png',
-    'slice': '/assets/ingredients/beefshankNoBg.png',
-    'dice': '/assets/ingredients/beefshankNoBg.png',
-    'mince': '/assets/ingredients/beefshankNoBg.png',
-    'julienne': '/assets/ingredients/beefshankNoBg.png',
-    'brunoise': '/assets/ingredients/beefshankNoBg.png',
-    'cube': '/assets/ingredients/beefshankNoBg.png',
+    'chop': '/assets/ingredients/cuts/beef-chop.png',
+    'slice': '/assets/ingredients/cuts/beef-slice.png',
+    'dice': '/assets/ingredients/cuts/beef-dice.png',
+    'mince': '/assets/ingredients/cuts/beef-mince.png',
+    'julienne': '/assets/ingredients/cuts/beef-julienne.png',
+    'brunoise': '/assets/ingredients/cuts/beef-brunoise.png',
+    'cube': '/assets/ingredients/cuts/beef-cubes.png',
   },
   'hotdog': {
     'chop': '/assets/ingredients/hotdogNoBg.png',
@@ -259,9 +259,22 @@ const SLICE_ALIASES: Record<string, string> = {
   'butternut squash': 'squash',
 }
   
+/**
+ * Ingredients that reach the player ready to cook, so the prep station must not
+ * demand a cut or a stabilising grip for them. Checked before the generic
+ * substring search, which would otherwise resolve "Ground pork" through the
+ * plain "pork" key.
+ */
+const NO_PREP_INGREDIENTS = [
+  'ground pork',   // already ground — there is nothing left to slice or hold
+  'tilapia',       // escabeche fries the fish whole
+]
+
 /** Get slices map for an ingredient by name (case-insensitive partial match) */
 export function getSlicesForIngredient(name: string): SliceMap | null {
   const lower = name.toLowerCase()
+
+  if (NO_PREP_INGREDIENTS.some(n => lower.includes(n))) return null
 
   // Check aliases FIRST — before ignoreWords — so e.g. 'butternut squash'
   // resolves to 'squash' slices instead of being blocked by the 'butter' blacklist.

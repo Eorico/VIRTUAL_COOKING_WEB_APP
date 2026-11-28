@@ -35,7 +35,7 @@ export const allIngredients: Ingredient[] = [
   { id:'bokchoy',         name:'Bok choy',           image:'/assets/ingredients/bokchoyNoBg.png',       quantity:'2 bunches', location: 'fridge' },
   { id:'kangkong',        name:'Kangkong',           image:'/assets/ingredients/kangkong.png',         quantity:'1 bundle', location: 'fridge' },
   { id:'eggplant',        name:'Eggplant',           image:'/assets/ingredients/eggplant.png',         quantity:'1 medium', location: 'fridge' },
-  { id:'ampalaya',        name:'Ampalaya',           image:'/assets/ingredients/ampalaya.jpg',         quantity:'1 medium', location: 'fridge' },
+  { id:'ampalaya',        name:'Ampalaya',           image:'/assets/ingredients/ampalayaNoBg.png',         quantity:'1 medium', location: 'fridge' },
   { id:'sitaw',           name:'Sitaw',              image:'/assets/ingredients/stringbeansNoBg.png',  quantity:'1 bundle', location: 'fridge' },
   { id:'stringbeans',     name:'String beans',       image:'/assets/ingredients/stringbeansNoBg.png',   quantity:'1 cup', location: 'fridge' },
   { id:'radish',          name:'Radish',             image:'/assets/ingredients/radish.png',           quantity:'1 medium', location: 'fridge' },
@@ -48,7 +48,7 @@ export const allIngredients: Ingredient[] = [
   { id:'lemonjuice',      name:'Lemon juice',        image:'/assets/ingredients/lemonjuiceNoBg.png',    quantity:'2 tbsp', location: 'fridge' },
   
   // ─── Shelf (Pantry) ───
-  { id:'water',           name:'Water',              image:'/assets/ingredients/milk.png',            quantity:'4 cups', location: 'shelf' },
+  { id:'water',           name:'Water',              image:'/assets/ingredients/waterNoBg.png',       quantity:'4 cups', location: 'shelf' },
   { id:'chickenbroth',    name:'Chicken broth',      image:'/assets/ingredients/chickenbrothNoBg.png',  quantity:'2 cups', location: 'fridge' },
   { id:'beefstock',       name:'Beef stock',         image:'/assets/ingredients/beefstockNoBg.png',     quantity:'2 cups', location: 'fridge' },
   { id:'vegetablesbroth', name:'Vegetable broth',    image:'/assets/ingredients/vegetables_broth.png', quantity:'2 cups', location: 'fridge' },
