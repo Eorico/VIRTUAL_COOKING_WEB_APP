@@ -23,6 +23,7 @@ const initialSessionState: Omit<
   ingredientErrors: 0,
   washedIngredients: [],
   slicedIngredients: [],
+  assembledIngredients: [],
   measuredIngredients: [],
   washingProgress: {},
   cuttingProgress: {},
@@ -115,6 +116,7 @@ const useGameStore = create<GameStore>()(
           ingredientErrors: 0,
           washedIngredients: [],
           slicedIngredients: [],
+          assembledIngredients: [],
           measuredIngredients: [],
           cookedIngredients: [],
           chronologicalOrderMistakes: 0,
@@ -189,6 +191,11 @@ const useGameStore = create<GameStore>()(
           }
         })
       },
+
+      addAssembledIngredient: (name) =>
+        set((st) => st.assembledIngredients.includes(name)
+          ? st
+          : { assembledIngredients: [...st.assembledIngredients, name] }),
 
       sliceIngredient: (name, technique) => {
         set((s) => {

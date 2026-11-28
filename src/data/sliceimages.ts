@@ -115,13 +115,13 @@ export const SLICE_IMAGES: Record<string, SliceMap> = {
   },
   // Added requested sliceable ingredients with fallback to base images
   'cabbage': {
-    'chop': '/assets/ingredients/cabbageNoBg.png',
-    'slice': '/assets/ingredients/cabbageNoBg.png',
-    'dice': '/assets/ingredients/cabbageNoBg.png',
-    'mince': '/assets/ingredients/cabbageNoBg.png',
-    'julienne': '/assets/ingredients/cabbageNoBg.png',
-    'brunoise': '/assets/ingredients/cabbageNoBg.png',
-    'cube': '/assets/ingredients/cabbageNoBg.png',
+    'chop': '/assets/ingredients/cuts/cabbage-chop.png',
+    'slice': '/assets/ingredients/cuts/cabbage-slice.png',
+    'dice': '/assets/ingredients/cuts/cabbage-dice.png',
+    'mince': '/assets/ingredients/cuts/cabbage-mince.png',
+    'julienne': '/assets/ingredients/cuts/cabbage-julienne.png',
+    'brunoise': '/assets/ingredients/cuts/cabbage-brunoise.png',
+    'cube': '/assets/ingredients/cuts/cabbage-cube.png',
   },
   'bok choy': {
     'chop': '/assets/ingredients/bokchoyNoBg.png',
@@ -223,13 +223,13 @@ export const SLICE_IMAGES: Record<string, SliceMap> = {
     'cube': '/assets/ingredients/cuts/beef-cubes.png',
   },
   'hotdog': {
-    'chop': '/assets/ingredients/hotdogNoBg.png',
-    'slice': '/assets/ingredients/hotdogNoBg.png',
-    'dice': '/assets/ingredients/hotdogNoBg.png',
-    'mince': '/assets/ingredients/hotdogNoBg.png',
-    'julienne': '/assets/ingredients/hotdogNoBg.png',
-    'brunoise': '/assets/ingredients/hotdogNoBg.png',
-    'cube': '/assets/ingredients/hotdogNoBg.png',
+    'chop': '/assets/ingredients/cuts/hotdog-chop.png',
+    'slice': '/assets/ingredients/cuts/hotdog-slice.png',
+    'dice': '/assets/ingredients/cuts/hotdog-dice.png',
+    'mince': '/assets/ingredients/cuts/hotdog-mince.png',
+    'julienne': '/assets/ingredients/cuts/hotdog-julienne.png',
+    'brunoise': '/assets/ingredients/cuts/hotdog-brunoise.png',
+    'cube': '/assets/ingredients/cuts/hotdog-cube.png',
   },
   'tilapia': {
     'chop': '/assets/ingredients/fish.png',
@@ -241,13 +241,13 @@ export const SLICE_IMAGES: Record<string, SliceMap> = {
     'cube': '/assets/ingredients/fish.png',
   },
   'boiled egg': {
-    'chop': '/assets/ingredients/boiledeggNoBg.png',
-    'slice': '/assets/ingredients/boiledeggNoBg.png',
-    'dice': '/assets/ingredients/boiledeggNoBg.png',
-    'mince': '/assets/ingredients/boiledeggNoBg.png',
-    'julienne': '/assets/ingredients/boiledeggNoBg.png',
-    'brunoise': '/assets/ingredients/boiledeggNoBg.png',
-    'cube': '/assets/ingredients/boiledeggNoBg.png',
+    'chop': '/assets/ingredients/cuts/egg-chop.png',
+    'slice': '/assets/ingredients/cuts/egg-slice.png',
+    'dice': '/assets/ingredients/cuts/egg-dice.png',
+    'mince': '/assets/ingredients/cuts/egg-mince.png',
+    'julienne': '/assets/ingredients/cuts/egg-julienne.png',
+    'brunoise': '/assets/ingredients/cuts/egg-brunoise.png',
+    'cube': '/assets/ingredients/cuts/egg-cube.png',
   }
 }
 
@@ -282,9 +282,12 @@ export function getSlicesForIngredient(name: string): SliceMap | null {
     if (lower.includes(alias)) return SLICE_IMAGES[key] ?? null
   }
 
-  // Comprehensive blacklist to ensure liquids, pastes, powders, and sauces never accidentally match
+  // Liquids, pastes, powders and sauces are measured, not cut. Matched on whole
+  // words: as a substring, 'oil' also matches "b-oil-ed", which quietly made the
+  // boiled egg uncuttable even though Beef Morcon's card says to slice it.
   const ignoreWords = ['paste', 'sauce', 'broth', 'stock', 'juice', 'spread', 'mix', 'oil', 'water', 'cream', 'powder', 'butter']
-  if (ignoreWords.some(w => lower.includes(w))) return null
+  const words = lower.split(/[^a-z]+/).filter(Boolean)
+  if (ignoreWords.some(w => words.includes(w))) return null
 
   const key = Object.keys(SLICE_IMAGES).find(k => lower.includes(k))
   return key ? SLICE_IMAGES[key] : null

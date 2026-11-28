@@ -38,6 +38,7 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     setCookwareMatch, setFlameCentering, setIngredientDropScore,
     recordLastDropTimestamp, lastDropTimestamp,
     recordFlameCenteringCheck, recordFlameCenteringResponse,
+    assembledIngredients,
     flameCenteringChecks, flameCenteringResponses,
     setCookedIngredients, recordChronologicalMistake,
   } = useGameStore()
@@ -58,8 +59,16 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
 
   const [cookware, setCookware] = useState<typeof cookwareOptions[0] | null>(null)
   const [currentStepImage, setCurrentStepImage] = useState<string | null>(null)
-  const [inPot, setInPot]       = useState<string[]>([])
-  const [completedSteps, setCompletedSteps] = useState<number>(0)
+  // Dishes that are built before cooking (Beef Morcon) complete their first
+  // steps at the prep table, so the stove starts after them — otherwise the
+  // chopping-board frames render in the pot slot and the pot appears to vanish.
+  // Those ingredients are already inside the roll, so they count as in the pan;
+  // leaving them out would scale the cooking score down by the share of the
+  // recipe they represent.
+  const prepCount = selectedRecipe?.prepSteps ?? 0
+  const [inPot, setInPot] = useState<string[]>(
+    () => assembledIngredients.filter(a => !a.startsWith('tool:')))
+  const [completedSteps, setCompletedSteps] = useState<number>(() => prepCount)
   const [hopping, setHopping]   = useState<{ img: string; key: number, type: 'hop' | 'shake' | 'stir' } | null>(null)
   const [fireOn, setFireOn]     = useState(false)
   const [seconds, setSeconds]   = useState(0)

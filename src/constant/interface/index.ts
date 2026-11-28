@@ -82,6 +82,14 @@ export interface Recipe {
   image: string; ingredients: string[]; tools: string[]; steps: string[]
   narrativeIngredients?: string[]; narrativeTools?: string[]; narrativeSteps?: string[]
   chronologicalIngredients?: string[]
+  /**
+   * How many of the leading `chronologicalSteps` happen away from the heat —
+   * Beef Morcon is pounded, filled and rolled on a board before any pan is
+   * involved. Those frames contain no cookware, so showing them in the stove's
+   * pot slot made the pot vanish when the beef was added. Steps up to this
+   * index are performed at the prep table instead; the stove starts after them.
+   */
+  prepSteps?: number
   chronologicalSteps?: string[]
   minScore?: number
   // per-ingredient cut instructions
@@ -238,6 +246,8 @@ export interface GameState {
   // Preparation
   washedIngredients: string[]
   slicedIngredients: string[]
+  /** Ingredients laid into the roll at the prep table, before any cooking. */
+  assembledIngredients: string[]
   measuredIngredients: string[]
   washingProgress: Record<string, number>
   cuttingProgress: Record<string, { technique: CuttingTechnique; progress: number }>
@@ -311,6 +321,7 @@ export interface GameActions {
   // Preparation
   washIngredient: (name: string) => void
   sliceIngredient: (name: string, technique: CuttingTechnique) => void
+  addAssembledIngredient: (name: string) => void
   measureIngredient: (name: string, amount: number, accuracy: number) => void
   detectUnsafeCutting: (unsafe: boolean) => void
   setExpectedCutType: (ingredient: string, cut: CuttingTechnique) => void
@@ -473,4 +484,10 @@ export interface GameTooltipProps { id: string; text: string; position?: 'top' |
 export interface GameTrayProps {
   highlight?: 'wash' | 'slice' | 'none'
   onItemTap?: (name: string) => void
+}
+
+
+/** Props for the prep-table assembly stage (dishes built before cooking). */
+export interface AssemblyViewProps {
+  onClose: () => void
 }

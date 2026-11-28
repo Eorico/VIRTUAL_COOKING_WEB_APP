@@ -7,6 +7,7 @@ import CabinetView   from '../components/Cabinetview'
 import PrepView      from '../components/Prepview'
 import SinkView      from '../components/Sinkview'
 import StoveView     from '../components/Stoveview'
+import AssemblyView  from '../components/AssemblyView'
 import MicrowaveView from '../components/Microwaveview'
 import InventoryPanel from '../components/ui/InventoryPanel'
 import GameIcon from '../components/ui/GameIcon'
@@ -19,12 +20,14 @@ import type { EducationalKitchenProps } from '../constant/interface'
 import type { StationName } from '../constant/types'
 
 
-const STEPS: { key: KitchenStep; label: string }[] = [
-  { key: 'ingredients', label: 'Collect' },
-  { key: 'washing',     label: 'Wash'    },
-  { key: 'slicing',     label: 'Slice'   },
-  { key: 'measuring',   label: 'Measure' },
-  { key: 'cooking',     label: 'Cook'    },
+const ALL_STEPS: { key: KitchenStep; label: string }[] = [
+  { key: 'ingredients', label: 'Collect'  },
+  { key: 'washing',     label: 'Wash'     },
+  { key: 'slicing',     label: 'Slice'    },
+  { key: 'measuring',   label: 'Measure'  },
+  // Only dishes that are built before cooking (Beef Morcon) show this one.
+  { key: 'assembly',    label: 'Assemble' },
+  { key: 'cooking',     label: 'Cook'     },
 ]
 
 export default function EducationalKitchen({ onBack, onFinish }: EducationalKitchenProps) {
@@ -36,6 +39,7 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     collectedIngredients, washedIngredients, slicedIngredients, measuredIngredients,
     currentFeedback, clearFeedback, selectedKnifeId, inventoryToolIds,
     sliceIngredient, measureIngredient, isChallengeMode,
+    assembledIngredients,
   } = useGameStore()
 
   useEffect(() => {
@@ -87,13 +91,19 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     ? reqTools.every(t => inventoryToolIds.includes(t)) 
     : inventoryToolIds.length > 0
 
+  const prepCount = selectedRecipe?.prepSteps ?? 0
+  const needsAssembly = prepCount > 0
+  const STEPS = needsAssembly ? ALL_STEPS : ALL_STEPS.filter(s => s.key !== 'assembly')
+  const allAssembled = !needsAssembly || assembledIngredients.length >= prepCount
+
   const stepDone: Record<KitchenStep, boolean> = {
     ingredients: allCollected, washing: allWashed,
-    slicing: allSliced, measuring: allMeasured, cooking: false,
+    slicing: allSliced, measuring: allMeasured,
+    assembly: allAssembled, cooking: false,
   }
 
   const advance = () => {
-    const order: KitchenStep[] = ['ingredients','washing','slicing','measuring','cooking']
+    const order: KitchenStep[] = STEPS.map(s => s.key)
     const idx = order.indexOf(kitchenStep)
     if (stepDone[kitchenStep] && idx < order.length - 1)
       setStep(order[idx + 1] as KitchenStep)
@@ -105,6 +115,9 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     washing:     allWashed    ? 'All washed'   : `Open Sink — ${washedIngredients.length}/${washables.length} need washing`,
     slicing:     allSliced    ? 'All sliced'   : `Open Prep Table — ${slicedIngredients.length}/${sliceables.length} need slicing`,
     measuring:   allMeasured  ? 'All measured' : `Open Prep Table — ${measuredIngredients.length}/${collected} measured`,
+    assembly:    allAssembled
+                   ? 'Roll assembled'
+                   : `Open the Prep Table — ${assembledIngredients.length}/${prepCount} laid in`,
     cooking:     'Open the Stove to cook!',
   }
 
@@ -117,6 +130,9 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     if (active === 'fridge')  return <FridgeView onClose={() => setActive(null)} selectedRecipe={selectedRecipe} station="fridge" title="Refrigerator" />
     if (active === 'shelf')   return <FridgeView onClose={() => setActive(null)} selectedRecipe={selectedRecipe} station="shelf" title="Pantry Shelf" />
     if (active === 'cabinet') return <CabinetView onClose={() => setActive(null)} />
+    // While the dish is being built, the prep table becomes the assembly board.
+    if (active === 'prep' && kitchenStep === 'assembly' && needsAssembly)
+      return <AssemblyView onClose={() => setActive(null)} />
     if (active === 'prep')    return <PrepView onClose={() => setActive(null)} />
     if (active === 'sink')    return <SinkView onClose={() => setActive(null)} />
     if (active === 'stove')   return <StoveView onClose={() => setActive(null)} onFinishCooking={onFinish} selectedRecipe={selectedRecipe} />

@@ -1251,11 +1251,6 @@ export const recipes: Recipe[] = [
         "size": "standard",
         "description": "julienne cut"
       },
-      "Garlic": {
-        "technique": "mince",
-        "size": "standard",
-        "description": "mince cut"
-      },
       "Carrot": {
         "technique": "julienne",
         "size": "standard",
@@ -1434,7 +1429,7 @@ export const recipes: Recipe[] = [
         "size": "standard",
         "description": "slice cut"
       },
-      "Sitaw": {
+      "String beans": {
         "technique": "straight cut",
         "size": "standard",
         "description": "straight cut"
@@ -1710,6 +1705,7 @@ export const recipes: Recipe[] = [
       "spoon",
       "mallet"
     ],
+    "prepSteps": 6,
     "chronologicalSteps": [
       "Beef",
       "tool:mallet",
@@ -1739,10 +1735,15 @@ export const recipes: Recipe[] = [
         "size": "standard",
         "description": "julienne cut"
       },
-      "Bell pepper": {
+      "Hotdog": {
         "technique": "julienne",
         "size": "standard",
-        "description": "julienne cut"
+        "description": "cut into strips"
+      },
+      "Boiled egg": {
+        "technique": "slice",
+        "size": "standard",
+        "description": "slice cut"
       }
     },
     "narrativeIngredients": [

@@ -23,7 +23,7 @@ export type KitchenStation =
   | 'freezer' | 'fridge' | 'shelf' | 'cabinet' | 'prep' | 'sink' | 'stove' | 'microwave' | null
 
 /** The five-step progression shown in the kitchen's step strip. */
-export type KitchenStep = 'ingredients' | 'washing' | 'slicing' | 'measuring' | 'cooking'
+export type KitchenStep = 'ingredients' | 'washing' | 'slicing' | 'measuring' | 'assembly' | 'cooking'
 
 // ═══════════════════════════════════════════════════════════════
 // Preparation / cooking
