@@ -3798,53 +3798,36 @@
 .gst-pot--roasting { width: 280px; left: 53%; top: 53%; }
 .gst-pot--saucepan { width: 300px; left: 55%; top: 53%; }
 
-/* ── PAKBET SPECIFIC COOKING STEP POSITIONING (Starting from Cooking Oil) ──────── */
-.gst-pot.gst-pot--pakbet-cooking {
-  width: 210px;    /* ← Adjust Pakbet cooking image width/size */
-  left: 55%;       /* ← Adjust Pakbet horizontal position (left/right) */
-  top: 47%;        /* ← Adjust Pakbet vertical position (up/down) */
-}
 
-/* ── BEEF CALDERETA SPECIFIC COOKING STEP POSITIONING (Starting from Cooking Oil) ──────── */
-.gst-pot.gst-pot--caldereta-cooking {
-  width: 210px;    /* ← Adjust Beef Caldereta cooking image width/size */
-  left: 55%;       /* ← Adjust Beef Caldereta horizontal position (left/right) */
-  top: 43%;        /* ← Adjust Beef Caldereta vertical position (up/down) */
-}
 
-/* ── PER-RECIPE COOKING STEP GEOMETRY ────────────────────────────────────────
-   One rule per recipe, matched on the `gst-recipe-<id>` class the stove already
-   puts on the pot, and applied only while a step image is showing
-   (`gst-pot--step-img`). These replace the old per-step-number classes, where a
-   frame whose number had no matching rule dropped back to the default 210px/43%
-   pot and the picture visibly jumped — Morcon had fifteen frames and rules for
-   six of them. Three classes deep, so these beat the cookware rules above.
-   Pasta is deliberately absent: its geometry really does change per step, so it
-   keeps the per-step classes further down.
+/* ── COOKING STEP FRAME — ONE RULE FOR EVERY RECIPE ──────────────────────────
+   Step frames used to be sized by a thicket of per-recipe and per-step classes
+   (gst-pot--king-ranch-step-4, gst-pot--pasta-fry-pan, …). Any frame without a
+   matching rule fell back to the default pot, so the vessel jumped size and
+   position between steps — and the overrides themselves disagreed with each
+   other (Spaghetti went 230px for the pasta pot and 320px for the frying pan
+   mid-recipe).
+
+   Instead there is one fixed box anchored to the burner. `object-fit: contain`
+   scales any frame to fit it, and `object-position: bottom` lands every vessel
+   on the same baseline, so a tall stockpot and a shallow saute pan both sit on
+   the burner instead of floating above it. Do not add per-recipe overrides
+   here; if a frame still looks wrong, the source image needs normalising.
    ──────────────────────────────────────────────────────────────────────────── */
+.gst-pot.gst-pot--step-img {
+  left: 54.5%;
+  top: 45.5%;
+  width: 360px;
+  height: 270px;
+  transform: translate(-50%, -50%);
+}
 
-/* Beef Morcon — a whole rolled beef roll, so it needs a wider pan than the
-   220px it had; the roll was cramped against the edges of the cooking area. */
-.gst-pot.gst-recipe-18.gst-pot--step-img { width: 300px; left: 55%; top: 46%; }
-
-/* King Ranch Chicken — baked in a wide dish. */
-.gst-pot.gst-recipe-19.gst-pot--step-img { width: 260px; left: 55%; top: 50%; }
-
-/* Bulalo — tall stock pot. */
-.gst-pot.gst-recipe-14.gst-pot--step-img { width: 230px; left: 55%; top: 45%; }
-
-/* Hollandaise — a mixing bowl over a bain-marie, and it had no rule at all, so
-   every frame rendered at the default pot geometry and sat off the burner. */
-.gst-pot.gst-recipe-4.gst-pot--step-img  { width: 250px; left: 55%; top: 47%; }
-
-/* ── PASTA SPECIFIC COOKING STEP POSITIONING ──────── */
-.gst-pot.gst-pot--pasta-large-pot { width: 230px; left: 55%; top: 42%; }
-.gst-pot.gst-pot--pasta-fry-pan { width: 320px; left: 53%; top: 51.8%; }
-.gst-pot.gst-pot--pasta-step-11 { width: 320px; left: 53%; top: 51.8%; }
-.gst-pot.gst-pot--pasta-step-12 { width: 320px; left: 45%; top: 51.8%; }
-.gst-pot.gst-pot--pasta-step-13 { width: 320px; left: 45%; top: 51.8%; }
-
-
+.gst-pot.gst-pot--step-img .gst-pot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
 
 .gst-pot-img {
   width: 100%;
@@ -5689,12 +5672,12 @@ transform: translateX(-50%);}
    ═════════════════════════════════════════════════════════════════════ */
 
 /* Kitchen Station Button Positioning for Microwave */
-.ek-stn-btn--microwave {
+.ek-stn-btn--oven {
   right: 16%;
   top: 44%;
 }
 
-.ek-stn-btn--microwave .ek-stn-icon {
+.ek-stn-btn--oven .ek-stn-icon {
   background: rgba(245, 166, 35, 0.18);
   color: #ffb833;
 }

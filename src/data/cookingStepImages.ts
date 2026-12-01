@@ -42,7 +42,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/1-bechamel/bechamel/8-add-pepper.png',
       '/assets/COOKING PART/1-bechamel/bechamel/9-stir-the-sauce-gently.png'
     ],
-    done: '/assets/COOKING PART/1-bechamel/bechamel/10-serve.png',
+    done: '/assets/COOKING PART/1-bechamel/bechamel/9-stir-the-sauce-gently.png',
+    servedGood: '/assets/COOKING PART/1-bechamel/bechamel/10-serve.png',
     burntPan: '/assets/COOKING PART/1-bechamel/bechamel/burn-version.png'
   },
   2: {
@@ -142,7 +143,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/5-tomato-soup/Step 5_ Add broth. And Simmer_.png',
       '/assets/COOKING PART/5-tomato-soup/Step 6_ Blend until smooth_.png'
     ],
-    done: '/assets/COOKING PART/5-tomato-soup/Step 7 serve it_.png'
+    done: '/assets/COOKING PART/5-tomato-soup/Step 6_ Blend until smooth_.png',
+    servedGood: '/assets/COOKING PART/5-tomato-soup/Step 7 serve it_.png'
   },
   // Re-cut to the supplied procedure (DISH ADJUSTMENT): potatoes and corn both
   // go in before the broth.
@@ -158,7 +160,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/7-corn-chowder-soup/7-add-milk.png',
       '/assets/COOKING PART/7-corn-chowder-soup/8-add-salt-pepper.png'
     ],
-    done: '/assets/COOKING PART/7-corn-chowder-soup/9-serve.png',
+    done: '/assets/COOKING PART/7-corn-chowder-soup/8-add-salt-pepper.png',
+    servedGood: '/assets/COOKING PART/7-corn-chowder-soup/9-serve.png',
     burntPan: '/assets/COOKING PART/7-corn-chowder-soup/10-burn-pan.png',
     servedBurnt: '/assets/COOKING PART/7-corn-chowder-soup/11-serve-burnt.png'
   },
@@ -230,7 +233,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/15. BEEF CALDERETA/Step 6_ Add the vegetables_.png',
       '/assets/COOKING PART/15. BEEF CALDERETA/Step 7_ Finish the dish_.png'
     ],
-    done: '/assets/COOKING PART/15. BEEF CALDERETA/Step 8_ Serve_.png'
+    done: '/assets/COOKING PART/15. BEEF CALDERETA/Step 7_ Finish the dish_.png',
+    servedGood: '/assets/COOKING PART/15. BEEF CALDERETA/Step 8_ Serve_.png'
   },
   // Supplied procedure (DISH ADJUSTMENT): fry the fish, build and thicken the
   // sauce, then the vegetables, then return the fish to the pan.
@@ -246,7 +250,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/13-fish-escabeche/7-add-bell-pepper.png',
       '/assets/COOKING PART/13-fish-escabeche/8-add-the-fish.png'
     ],
-    done: '/assets/COOKING PART/13-fish-escabeche/9-serve.png',
+    done: '/assets/COOKING PART/13-fish-escabeche/8-add-the-fish.png',
+    servedGood: '/assets/COOKING PART/13-fish-escabeche/9-serve.png',
     burntPan: '/assets/COOKING PART/13-fish-escabeche/10-burn-pan.png',
     servedBurnt: '/assets/COOKING PART/13-fish-escabeche/11-serve-burnt.png'
   },
@@ -261,7 +266,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/14-bulalo/4-add-cabbage.png',
       '/assets/COOKING PART/14-bulalo/5-add-salt-pepper.png'
     ],
-    done: '/assets/COOKING PART/14-bulalo/6-serve.png',
+    done: '/assets/COOKING PART/14-bulalo/5-add-salt-pepper.png',
+    servedGood: '/assets/COOKING PART/14-bulalo/6-serve.png',
     servedBurnt: '/assets/COOKING PART/14-bulalo/8-serve-burnt.png'
   },
   15: {
@@ -275,7 +281,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/12-kare-kare/Step 6_ Add the leafy vegetables_.png',
       '/assets/COOKING PART/12-kare-kare/Step 7_ Season and finish_.png'
     ],
-    done: '/assets/COOKING PART/12-kare-kare/Step 8 serve it_.png',
+    done: '/assets/COOKING PART/12-kare-kare/Step 7_ Season and finish_.png',
+    servedGood: '/assets/COOKING PART/12-kare-kare/Step 8 serve it_.png',
     burntPan: '/assets/COOKING PART/12-kare-kare/burn pan version.png'
   },
   16: {
@@ -338,7 +345,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/14-simmer-for-1½-2-hours.png',
       '/assets/COOKING PART/18-beef-morcon/beef-morcon/15-remove-the-twine.png'
     ],
-    done: '/assets/COOKING PART/18-beef-morcon/beef-morcon/16-serve.png',
+    done: '/assets/COOKING PART/18-beef-morcon/beef-morcon/15-remove-the-twine.png',
+    servedGood: '/assets/COOKING PART/18-beef-morcon/beef-morcon/16-serve.png',
     burntPan: '/assets/COOKING PART/18-beef-morcon/beef-morcon/burn-version.png',
     servedBurnt: '/assets/COOKING PART/18-beef-morcon/beef-morcon/serve-burn-version.png'
   },
@@ -355,7 +363,8 @@ export const COOKING_STEP_IMAGES: Record<number, CookingStepImageSet> = {
       '/assets/COOKING PART/17-king-ranch-chicken/6-sprinkle-cheese-on-top.png',
       '/assets/COOKING PART/17-king-ranch-chicken/7-repeat-the-layers.png'
     ],
-    done: '/assets/COOKING PART/17-king-ranch-chicken/serve.png',
+    done: '/assets/COOKING PART/17-king-ranch-chicken/7-repeat-the-layers.png',
+    servedGood: '/assets/COOKING PART/17-king-ranch-chicken/serve.png',
     burntPan: '/assets/COOKING PART/17-king-ranch-chicken/serve-burn-version.png'
   },
 }

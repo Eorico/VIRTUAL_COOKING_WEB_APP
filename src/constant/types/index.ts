@@ -20,7 +20,7 @@ export type GamePhase =
 
 /** Stations as the kitchen map addresses them — includes the oven and "none". */
 export type KitchenStation =
-  | 'freezer' | 'fridge' | 'shelf' | 'cabinet' | 'prep' | 'sink' | 'stove' | 'microwave' | null
+  | 'freezer' | 'fridge' | 'shelf' | 'cabinet' | 'prep' | 'sink' | 'stove' | 'oven' | null
 
 /** The five-step progression shown in the kitchen's step strip. */
 export type KitchenStep = 'ingredients' | 'washing' | 'slicing' | 'measuring' | 'assembly' | 'cooking'

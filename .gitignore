@@ -9,13 +9,10 @@ dist
 
 # Environment — never commit these. `.env` itself was previously tracked;
 # it is untracked now, but it remains in git history (see README notes).
-.env
-.env.*
 !.env.example
 .env.*.local
 
 # IDE / Editor
-.vscode
 .idea
 *.swp
 *.swo

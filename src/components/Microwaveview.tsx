@@ -14,6 +14,9 @@ const OVEN_STEPS = [
   { img: '/assets/COOKING PART/17-king-ranch-chicken/17-cutted-into-portion.png', text: 'Cut into portions', title: 'PORTION' },
 ]
 
+/** Steps that must wait for the oven timer rather than being clicked through. */
+const TIMED_STEPS = new Set([2])
+
 export default function MicrowaveView({ onClose, onFinishCooking, selectedRecipe }: MicrowaveViewProps) {
   const [stepIndex, setStepIndex] = useState(0)
   const [isRunning, setIsRunning] = useState(false)
@@ -22,6 +25,11 @@ export default function MicrowaveView({ onClose, onFinishCooking, selectedRecipe
   const [served, setServed] = useState(false)
 
   const { addFeedback } = useGameStore()
+
+  // On a timed step the player must start the oven and let it finish.
+  const isTimedStep = TIMED_STEPS.has(stepIndex)
+  const bakeLocked = isTimedStep && isRunning && timeRemaining > 0
+  const needsTimerStart = isTimedStep && !isRunning && timeRemaining > 0
 
   useEffect(() => {
     let timer: any
@@ -38,7 +46,7 @@ export default function MicrowaveView({ onClose, onFinishCooking, selectedRecipe
           }
           return t - 1
         })
-      }, 100)
+      }, 1000)
     }
     return () => clearInterval(timer)
   }, [isRunning, timeRemaining, stepIndex, addFeedback])
@@ -152,9 +160,14 @@ export default function MicrowaveView({ onClose, onFinishCooking, selectedRecipe
                 <button 
                   className="ek-ctrl-btn ek-ctrl-btn--secondary" 
                   onClick={handleNextStep}
-                  disabled={isRunning}
+                  disabled={bakeLocked}
                   style={{ width: '100%' }}>
-                  {stepIndex < OVEN_STEPS.length - 1 ? 'Next Step  →' : 'Finish Baking'}
+                  {/* The countdown used to be advisory: Next Step advanced on
+                      every click while the oven was still running, which made
+                      the timer meaningless. It now waits, and says how long. */}
+                  {bakeLocked ? `Baking — ${timeRemaining}s remaining`
+                    : needsTimerStart ? 'Start the Oven Timer'
+                    : stepIndex < OVEN_STEPS.length - 1 ? 'Next Step  →' : 'Finish Baking'}
                 </button>
               ) : (
                 <button 

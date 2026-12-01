@@ -1430,3 +1430,19 @@
   background: rgba(30, 58, 32, .78);
   color: #d6f5d7;
 }
+
+/* The stove and (for baking recipes) the oven sit together as one cooking
+   station. The oven previously floated near the sink and pantry, where it read
+   as a stray control belonging to nothing. */
+.ek-cook-group {
+  position: absolute;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.ek-cook-group .ek-stn-btn {
+  position: static;
+  transform: none;
+}

@@ -8,6 +8,7 @@ import type { SetScreenProps } from '../constant/interface'
 export default function ResultsScreen({ setScreen }: SetScreenProps) {
   const { selectedRecipe, calculateScores, saveRecipeProgress,
     totalScore, starRating, grade, scores, ingredientErrors, safetyWarnings,
+    failureReasons,
     unlockedRecipes, unlockedLevels, washedIngredients, resetGame, sopResults,
     burnedFood } = useGameStore()
 
@@ -210,6 +211,11 @@ export default function ResultsScreen({ setScreen }: SetScreenProps) {
           {totalScore >= 80 && totalScore < 95 && <div className="rs-feedback-row good"><CheckCircle2 size={16}/> Well done!</div>}
           {ingredientErrors > 0 && <div className="rs-feedback-row warn"><AlertCircle size={16}/> {ingredientErrors} wrong ingredient(s) selected</div>}
           {safetyWarnings  > 0 && <div className="rs-feedback-row warn"><AlertCircle size={16}/> {safetyWarnings} safety warning(s)</div>}
+          {/* Name what actually went wrong. A bare percentage left the player
+              guessing why a dish that looked finished did not pass. */}
+          {failureReasons.map(reason => (
+            <div key={reason} className="rs-feedback-row bad"><XCircle size={16}/> {reason}</div>
+          ))}
           {!passed && <div className="rs-feedback-row bad"><XCircle size={16}/> Score {selectedRecipe?.minScore ?? 70}% or higher to unlock the next dish!</div>}
         </div>
 

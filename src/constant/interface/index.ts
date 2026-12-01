@@ -290,6 +290,8 @@ export interface GameState {
   // Scoring
   scores: Scores
   totalScore: number
+  /** Plain-language reasons the dish failed, shown on the results screen. */
+  failureReasons: string[]
   starRating: number
   grade: Grade | null
 

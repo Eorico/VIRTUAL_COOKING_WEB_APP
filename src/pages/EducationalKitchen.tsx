@@ -32,7 +32,6 @@ const ALL_STEPS: { key: KitchenStep; label: string }[] = [
 
 export default function EducationalKitchen({ onBack, onFinish }: EducationalKitchenProps) {
   const [active, setActive]    = useState<KitchenStation>(null)
-  const [kitchenStep, setStep] = useState<KitchenStep>('ingredients')
 
   const {
     selectedRecipe, initializeIngredients, requiredIngredients,
@@ -45,7 +44,8 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
   useEffect(() => {
     if (selectedRecipe && requiredIngredients.length === 0) {
       initializeIngredients(selectedRecipe);
-      setStep('ingredients')
+      // No stage reset needed — the stage is derived from progress, and
+      // initializeIngredients clears that progress.
     }
   }, [selectedRecipe, requiredIngredients.length])
 
@@ -102,12 +102,23 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     assembly: allAssembled, cooking: false,
   }
 
+  // The active stage is derived from what the player has actually done rather
+  // than held in local state. It used to only move when the Continue button was
+  // pressed, so the strip sat on "Collect" long after every ingredient was in
+  // the basket, and reset to the first stage whenever the kitchen was re-entered.
+  // Stages with nothing to do (a recipe with nothing to wash, or no assembly)
+  // report done and are skipped automatically.
+  const kitchenStep: KitchenStep =
+    (STEPS.map(st => st.key).find(k => !stepDone[k]) ?? 'cooking')
+
+  // Continue now opens the station for whatever stage the player is actually on;
+  // the strip itself keeps up on its own.
+  const STATION_FOR: Partial<Record<KitchenStep, KitchenStation>> = {
+    washing: 'sink', slicing: 'prep', measuring: 'prep', assembly: 'prep', cooking: 'stove',
+  }
   const advance = () => {
-    const order: KitchenStep[] = STEPS.map(s => s.key)
-    const idx = order.indexOf(kitchenStep)
-    if (stepDone[kitchenStep] && idx < order.length - 1)
-      setStep(order[idx + 1] as KitchenStep)
-    if (kitchenStep === 'cooking') setActive('stove')
+    const station = STATION_FOR[kitchenStep]
+    if (station) setActive(station)
   }
 
   const hint: Record<KitchenStep, string> = {
@@ -136,7 +147,7 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
     if (active === 'prep')    return <PrepView onClose={() => setActive(null)} />
     if (active === 'sink')    return <SinkView onClose={() => setActive(null)} />
     if (active === 'stove')   return <StoveView onClose={() => setActive(null)} onFinishCooking={onFinish} selectedRecipe={selectedRecipe} />
-    if (active === 'microwave') return <MicrowaveView onClose={() => setActive(null)} onFinishCooking={onFinish} selectedRecipe={selectedRecipe} />
+    if (active === 'oven') return <MicrowaveView onClose={() => setActive(null)} onFinishCooking={onFinish} selectedRecipe={selectedRecipe} />
     return null;
   }
 
@@ -215,24 +226,25 @@ export default function EducationalKitchen({ onBack, onFinish }: EducationalKitc
               {allWashed && <CheckCircle2 size={15} className="ek-stn-check" />}
             </motion.button>
 
-            <motion.button className={`ek-stn-btn ${kitchenStep === 'cooking' ? 'ek-stn-btn--cta' : ''}`}
-              style={{ left: '50%', top: '58%', transform: 'translateX(-50%)' }}
-              onClick={() => setActive('stove')}>
-              <div className="ek-stn-icon"><GameIcon name="stove" size={38} /></div>
-              <span>Stove</span>
-            </motion.button>
-
-            {/* Oven — only recipes that bake show it (King Ranch Chicken).
-                It was labelled "Microwave" with a microwave icon even though
-                every image in the station is an oven. */}
-            {isKingRanch && (
-              <motion.button className={`ek-stn-btn ek-stn-btn--microwave ${kitchenStep === 'cooking' ? 'ek-stn-btn--cta' : ''}`}
-                style={{ right: '16%', top: '44%' }}
-                onClick={() => setActive('microwave')}>
-                <div className="ek-stn-icon"><GameIcon name="oven" size={38} /></div>
-                <span>Oven</span>
+            {/* Cooking station. The oven used to float on its own over by the
+                sink and pantry, which read as an unrelated stray control; it
+                belongs with the stove, so the two sit together as one group and
+                the oven only appears for recipes that actually bake. */}
+            <div className="ek-cook-group" style={{ left: '50%', top: '58%' }}>
+              <motion.button className={`ek-stn-btn ${kitchenStep === 'cooking' ? 'ek-stn-btn--cta' : ''}`}
+                onClick={() => setActive('stove')}>
+                <div className="ek-stn-icon"><GameIcon name="stove" size={38} /></div>
+                <span>Stove</span>
               </motion.button>
-            )}
+
+              {isKingRanch && (
+                <motion.button className={`ek-stn-btn ek-stn-btn--oven ${kitchenStep === 'cooking' ? 'ek-stn-btn--cta' : ''}`}
+                  onClick={() => setActive('oven')}>
+                  <div className="ek-stn-icon"><GameIcon name="oven" size={38} /></div>
+                  <span>Oven</span>
+                </motion.button>
+              )}
+            </div>
           </div>
 
           {/* Chef mascot — sits directly above the step hint ("Gather Ingredients…"),

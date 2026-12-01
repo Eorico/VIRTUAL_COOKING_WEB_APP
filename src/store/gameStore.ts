@@ -60,6 +60,7 @@ const initialSessionState: Omit<
   stabilizedIngredients: [],
   scores: { accuracy: 0, washing: 0, cutting: 0, measuring: 0, cooking: 0, timing: 0 },
   totalScore: 0,
+  failureReasons: [],
   starRating: 0,
   grade: null,
   feedbackMessages: [],
@@ -460,7 +461,32 @@ const useGameStore = create<GameStore>()(
 
         // Weights (must match the rows shown in ResultsScreen):
         // accuracy 15%, washing 10%, cutting 20%, measuring 15%, cooking 30%, timing 10%
-        const total = accuracy * 0.15 + washing * 0.10 + cutting * 0.20 + measuring * 0.15 + cooking * 0.30 + timing * 0.10
+        let total = accuracy * 0.15 + washing * 0.10 + cutting * 0.20 + measuring * 0.15 + cooking * 0.30 + timing * 0.10
+
+        // ── Hard failures ──────────────────────────────────────────────────
+        // The weighted average alone let a dish that was never cooked still
+        // score 70 off the back of full marks in every other category, which
+        // reads as a near-pass rather than a failure. A dish that was not
+        // cooked, or that is missing ingredients, is not a near-miss — cap it
+        // well below any level's threshold and say why on the results screen.
+        const failureReasons: string[] = []
+        const missingCount = s.requiredIngredients.filter(req =>
+          !s.cookedIngredients.some(c => matchesIngredient(c, req.name))
+        ).length
+
+        if (cooking <= 0) {
+          failureReasons.push('The dish was never cooked.')
+          total = Math.min(total, 35)
+        } else if (missingCount > 0) {
+          failureReasons.push(
+            `${missingCount} required ingredient${missingCount === 1 ? ' was' : 's were'} missing from the dish.`)
+          // Each missing ingredient costs real ground, so an incomplete dish
+          // cannot scrape a pass.
+          total = Math.min(total, 100 - missingCount * 18)
+        }
+        if (s.burnedFood) failureReasons.push('The dish was burnt.')
+
+        total = Math.max(0, total)
         const rounded = Math.round(total)
 
         let starRating = 0
@@ -485,6 +511,7 @@ const useGameStore = create<GameStore>()(
           starRating,
           grade,
           sopResults,
+          failureReasons,
         })
 
         return { totalScore: rounded, starRating, grade }

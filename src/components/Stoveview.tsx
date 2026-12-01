@@ -52,10 +52,20 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     .map(id => allTools.find(t => t.id === id && (t.category === 'pot' || t.category === 'pan')))
     .filter(Boolean)
   
-  const isLevel1Or2 = selectedRecipe && selectedRecipe.level <= 2;
-  const cookwareOptions = isLevel1Or2
-    ? invPots.map(t => ({ id: t!.id, name: t!.name, img: t!.image, type: t!.category as 'pot' | 'pan' | 'wok' }))
-    : (invPots.length ? invPots.map(t => ({ id: t!.id, name: t!.name, img: t!.image, type: t!.category as 'pot' | 'pan' | 'wok' })) : FALLBACK_POTS)
+  const asOption = (t: typeof allTools[number]) =>
+    ({ id: t.id, name: t.name, img: t.image, type: t.category as 'pot' | 'pan' | 'wok' })
+
+  // Offer only the vessels the recipe actually uses. King Ranch is baked in a
+  // pan but was offering a Stock Pot and a Wok, so the player could pick a
+  // vessel the dish never calls for. Recipes that genuinely need two (Spaghetti
+  // boils pasta in a pot, then builds the sauce in a frying pan) still get both,
+  // because both are named in `tools`.
+  const recipeVessels = new Set(selectedRecipe?.tools ?? [])
+  const ownedPots = invPots.map(t => asOption(t!))
+  const calledFor = ownedPots.filter(c => recipeVessels.has(c.id))
+  const cookwareOptions = calledFor.length > 0
+    ? calledFor
+    : (ownedPots.length ? ownedPots : FALLBACK_POTS)
 
   const [cookware, setCookware] = useState<typeof cookwareOptions[0] | null>(null)
   const [currentStepImage, setCurrentStepImage] = useState<string | null>(null)
@@ -168,9 +178,24 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     : nextToolId
       ? `Use the ${allTools.find(t => t.id === nextToolId)?.name ?? nextToolId}`
       : `Add the ${nextStep}`
-  const missingToolName = nextToolId && !invUtensils.some(u => u!.id === nextToolId)
+  // A `tool:` step may name cookware (Spaghetti switches from the pasta pot to a
+  // frying pan) or a utensil. Checking only the utensils row reported the frying
+  // pan as missing even while the player was holding it, and sent them to the
+  // Cabinet for something they already had — with no way to satisfy the step, so
+  // the recipe could not be finished at all. Resolve against everything the
+  // player owns.
+  const ownsTool = (id: string) =>
+    inventoryToolIds.includes(id) || cookwareOptions.some(c => c.id === id)
+  const missingToolName = nextToolId && !ownsTool(nextToolId)
     ? (allTools.find(t => t.id === nextToolId)?.name ?? nextToolId)
     : null
+  /** The next step wants a different vessel — surface it in the Cookware tab. */
+  const nextToolIsCookware = !!nextToolId &&
+    ['pot', 'pan', 'wok'].includes(allTools.find(t => t.id === nextToolId)?.category ?? '')
+  // Cookware used to be a one-time choice: once picked, the picker was replaced
+  // by the heat controls, so a recipe that changes vessel part-way through had
+  // no way forward and simply stalled.
+  const needsCookwareSwitch = !!cookware && nextToolIsCookware && nextToolId !== cookware.id
 
   /**
    * Resolve the pot image for a given chronological step index.
@@ -198,16 +223,12 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
     return imgs[Math.min(scaled, imgs.length - 1)]
   }, [stepImageSet, chronoLen])
 
-  const isPakbet = selectedRecipe?.name?.toLowerCase() === 'pakbet' || selectedRecipe?.id === 11
-  const isCaldereta = selectedRecipe?.name?.toLowerCase().includes('caldereta') || selectedRecipe?.id === 12
   const recipeClass = selectedRecipe ? `gst-recipe-${selectedRecipe.id} gst-recipe-${selectedRecipe.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''
   const stepClass = currentStepImage ? 'gst-pot--step-img' : ''
   // Recipes without a dedicated burnt asset reuse the final frame, so the picture
   // itself has to be charred in CSS — otherwise an overcooked dish looks perfect.
   const charredDish = (state === 'burnt' || state === 'served-burnt')
     && resolveOutcomeImages(selectedRecipe?.id ?? -1, true).charred
-  const pakbetCookingClass = (isPakbet && currentStepImage && state !== 'served' && state !== 'served-burnt') ? 'gst-pot--pakbet-cooking' : ''
-  const calderetaCookingClass = (isCaldereta && currentStepImage && state !== 'served' && state !== 'served-burnt') ? 'gst-pot--caldereta-cooking' : ''
 
   const isPasta = selectedRecipe?.id === 16;
 
@@ -225,18 +246,6 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
   // Pasta keeps per-step classes because its geometry genuinely changes: the
   // pasta boils in a tall pot, the sauce is built in a wide frying pan, and the
   // last frames are a serving plate.
-  let recipeStepClass = '';
-  if (currentStepImage && isPasta) {
-    const match = currentStepImage.match(/\/(\d+)-[^\/]+\.png/);
-    if (match) {
-      const stepNum = parseInt(match[1]);
-      if (stepNum >= 1 && stepNum <= 3) recipeStepClass = 'gst-pot--pasta-large-pot';
-      else if (stepNum === 11) recipeStepClass = 'gst-pot--pasta-step-11';
-      else if (stepNum === 12) recipeStepClass = 'gst-pot--pasta-step-12';
-      else if (stepNum === 13) recipeStepClass = 'gst-pot--pasta-step-13';
-      else if (stepNum >= 5) recipeStepClass = 'gst-pot--pasta-fry-pan';
-    }
-  }
 
   // SOP 1: Check cookware alignment when cookware is selected
   const selectCookware = (c: typeof cookwareOptions[0]) => {
@@ -429,9 +438,15 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
       setState('done')
       // Comment 13: when cooking finishes, advance the image to the cooked/done frame
       // instead of leaving the last prep frame frozen on screen.
-      // Correctly cooked, still in the pan.
+      // Correctly cooked, still in the pan — never the plated shot. Showing the
+      // plate the instant the timer finished revealed the finished dish while
+      // the food was still on the burner and the hint still said "tap Serve".
       const cooked = resolveOutcomeImages(selectedRecipe?.id ?? -1, false)
-      if (cooked.pan) setCurrentStepImage(cooked.pan)
+      const lastStep = stepImageSet?.steps?.[(stepImageSet?.steps?.length ?? 1) - 1] ?? null
+      const panFrame = cooked.pan && cooked.pan !== cooked.served
+        ? cooked.pan
+        : (lastStep ?? cooked.pan)
+      if (panFrame) setCurrentStepImage(panFrame)
       // Fire is intentionally left ON — the dish will burn if not served in time.
     }
   }, [seconds, BURN_SECONDS, COOK_SECONDS, state, setBurnedFood, stepImageSet, selectedRecipe?.id])
@@ -621,7 +636,7 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
 
         <AnimatePresence>
           {cookware && (
-            <motion.div key={cookware.id} className={`gst-pot gst-pot--${state} gst-pot--${cookware.id} ${recipeClass} ${stepClass} ${pakbetCookingClass} ${calderetaCookingClass} ${recipeStepClass}`.trim()}
+            <motion.div key={cookware.id} className={`gst-pot gst-pot--${state} gst-pot--${cookware.id} ${recipeClass} ${stepClass}`.trim()}
               initial={{ y: -60, opacity: 0, scale: 0.7 }}
               animate={{ y: 0, opacity: 1, scale: 1 }}
               exit={{ y: -40, opacity: 0 }}
@@ -631,7 +646,7 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
                   key={currentStepImage || cookware.img}
                   src={currentStepImage || cookware.img}
                   alt={cookware.name}
-                  className={`gst-pot-img ${currentStepImage ? 'gst-pot-img--step' : ''} ${isPakbet && currentStepImage ? 'gst-pot-img--pakbet-cooking' : ''} ${isCaldereta && currentStepImage ? 'gst-pot-img--caldereta-cooking' : ''} ${charredDish ? 'gst-pot-img--charred' : ''}`.trim()}
+                  className={`gst-pot-img ${currentStepImage ? 'gst-pot-img--step' : ''} ${charredDish ? 'gst-pot-img--charred' : ''}`.trim()}
                   initial={{ opacity: 0.7 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0.7 }}
@@ -713,10 +728,12 @@ export default function StoveView({ onClose, onFinishCooking, selectedRecipe }: 
         </div>
 
         {activeTab === 'cookware' && (
-          !cookware ? (
+          (!cookware || needsCookwareSwitch) ? (
             <div className="gst-pick-row">
-              <span className="gst-pick-label">Pick cookware{selectedRecipe && RECIPE_COOKWARE[selectedRecipe.id]
-                ? ` (recommended: ${RECIPE_COOKWARE[selectedRecipe.id].cookware})` : ''}:</span>
+              <span className="gst-pick-label">{needsCookwareSwitch
+                ? `Switch to the ${allTools.find(t => t.id === nextToolId)?.name ?? nextToolId}:`
+                : `Pick cookware${selectedRecipe && RECIPE_COOKWARE[selectedRecipe.id]
+                    ? ` (recommended: ${RECIPE_COOKWARE[selectedRecipe.id].cookware})` : ''}:`}</span>
               {cookwareOptions.length > 0 ? cookwareOptions.map(c => (
                 <motion.button key={c.id} className="gst-pick-btn"
                   onClick={() => selectCookware(c)} whileTap={{ scale: 0.9 }}>

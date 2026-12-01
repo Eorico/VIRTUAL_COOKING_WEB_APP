@@ -266,8 +266,9 @@ const SLICE_ALIASES: Record<string, string> = {
  * plain "pork" key.
  */
 const NO_PREP_INGREDIENTS = [
-  'ground pork',   // already ground — there is nothing left to slice or hold
-  'tilapia',       // escabeche fries the fish whole
+  'ground pork',       // already ground — there is nothing left to slice or hold
+  'tilapia',           // escabeche fries the fish whole
+  'chicken shredded',  // arrives shredded; the board offered it a full cut menu
 ]
 
 /** Get slices map for an ingredient by name (case-insensitive partial match) */
